@@ -48,4 +48,10 @@ enum class LogLevel : int32_t {
 
 using LogCallback = std::function<void(LogLevel, const std::string&)>;
 
+inline constexpr const char* kProjectName = "byGo Android Model";
+inline constexpr const char* kEngineName = "byGo Engine";
+inline constexpr const char* kUpstreamModel = "Tencent WePocketModel 1.0 (2B)";
+
 }  // namespace wepm
+
+namespace bygo = wepm;

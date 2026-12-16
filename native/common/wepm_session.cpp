@@ -4,12 +4,12 @@
 
 #ifdef __ANDROID__
 #include <android/log.h>
-#define WEPM_LOGI(...) __android_log_print(ANDROID_LOG_INFO, "WePocketNative", __VA_ARGS__)
-#define WEPM_LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "WePocketNative", __VA_ARGS__)
+#define WEPM_LOGI(...) __android_log_print(ANDROID_LOG_INFO, "byGoEngine", __VA_ARGS__)
+#define WEPM_LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "byGoEngine", __VA_ARGS__)
 #else
 #include <cstdio>
-#define WEPM_LOGI(...) do { std::fprintf(stderr, "[WePM INFO] " __VA_ARGS__); std::fprintf(stderr, "\n"); } while (0)
-#define WEPM_LOGE(...) do { std::fprintf(stderr, "[WePM ERROR] " __VA_ARGS__); std::fprintf(stderr, "\n"); } while (0)
+#define WEPM_LOGI(...) do { std::fprintf(stderr, "[byGo Engine INFO] " __VA_ARGS__); std::fprintf(stderr, "\n"); } while (0)
+#define WEPM_LOGE(...) do { std::fprintf(stderr, "[byGo Engine ERROR] " __VA_ARGS__); std::fprintf(stderr, "\n"); } while (0)
 #endif
 
 namespace wepm {
@@ -51,6 +51,9 @@ void WePMSession::unload() {
 
 std::string WePMSession::get_status_json() const {
     json j;
+    j["project"] = kProjectName;
+    j["engine"] = kEngineName;
+    j["upstream_model"] = kUpstreamModel;
     j["state"] = state_name(state_.load(std::memory_order_acquire));
     j["state_code"] = static_cast<int32_t>(state_.load(std::memory_order_acquire));
     j["error"] = last_error();

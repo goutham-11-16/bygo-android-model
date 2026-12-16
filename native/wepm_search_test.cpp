@@ -23,6 +23,8 @@ int main(int argc, char** argv) {
     const int threads = (argc >= 4) ? std::stoi(argv[3]) : 4;
     const std::string tmp_dir = (argc >= 5) ? argv[4] : "/tmp";
     const std::string idx_path = tmp_dir + "/wepm_test_index.bin";
+    std::printf("=== %s | %s Search Suite (powered by %s) ===\n",
+                bygo::kProjectName, bygo::kEngineName, bygo::kUpstreamModel);
 
     wepm::WePMSession session;
     json cfg = {{"context_size", 4096}, {"threads", threads}};

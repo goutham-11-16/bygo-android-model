@@ -1,0 +1,30 @@
+byGo Android Model (byGo Engine)
+Repository: https://github.com/goutham-11-16/bygo-android-model
+
+byGo Android Model is an independently developed Android implementation powered by
+Tencent WePocketModel 1.0 (2B). It is not an official Tencent product.
+
+================================================================================
+UPSTREAM & THIRD-PARTY ATTRIBUTIONS
+================================================================================
+
+1. Tencent WePocketModel 1.0 (2B)
+   Source Repository: https://github.com/Tencent/WePocketModel
+   Upstream Commit: ea7ab2b080c32b3caf2d8b9de8b42a24123a9e66
+   Model Collection: https://huggingface.co/collections/tencent/wepocketmodel
+   GGUF Bundle: https://huggingface.co/tencent/WePocketModel1.0-2B-GGUF
+   License: Tencent WePocketModel License (see LICENSE in the model bundle)
+
+2. llama.cpp / ggml
+   Source Repository: https://github.com/ggml-org/llama.cpp
+   Pinned Commit: 37b0f9c36ae910c5a445b3934e840084ebc9b132
+   License: MIT License
+
+3. Qwen3.5 Runtime Components (rope_utils.py)
+   Copyright (c) 2025, NVIDIA CORPORATION. All rights reserved.
+   Copyright (c) 2024 Alibaba PAI Team.
+   License: Apache License, Version 2.0
+
+4. Bundled Header-Only Libraries (from llama.cpp/vendor)
+   - nlohmann/json.hpp: MIT License
+   - stb_image.h: Public Domain / MIT License

@@ -1,6 +1,6 @@
-# Native C++17 Runtime Architecture (`native/`)
+# `byGo Engine` Native C++17 Runtime Architecture (`native/`)
 
-The native runtime eliminates Python/PyTorch completely and compiles to `libwepm_core.so` and `libwepm_jni.so` (plus `wepm_cli_test` and `wepm_session_test` executables).
+`byGo Engine` (Project: **byGo Android Model**, namespace `bygo` / `wepm`) eliminates Python/PyTorch completely and compiles to `libbygo_model.so` and `libwepm_jni.so` (plus `wepm_cli_test`, `wepm_session_test`, and `wepm_search_test` executables).
 
 ## Module Layout
 - `native/common/`:

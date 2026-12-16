@@ -1,4 +1,8 @@
-# Licensing Summary
+# Licensing & Attribution (`byGo Android Model`)
+
+> **Disclaimer:** `byGo Android Model` is an independently developed Android implementation powered by **Tencent WePocketModel 1.0 (2B)**. It is **not** an official Tencent product.
+
+See [NOTICE](../NOTICE) for full attribution notices.
 
 1. **WePocketModel 1.0 (2B) Weights & Upstream Code:**
    - Governed by the Tencent WePocketModel License (`LICENSE` in `upstream/WePocketModel` and `WePocketModel1.0-2B-GGUF/LICENSE`).

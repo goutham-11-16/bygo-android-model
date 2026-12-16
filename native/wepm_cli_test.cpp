@@ -22,6 +22,8 @@ int main(int argc, char** argv) {
     const std::string model_dir = argv[1];
     const int threads = (argc >= 3) ? std::stoi(argv[2]) : 8;
     const std::string image_path = (argc >= 4) ? argv[3] : "";
+    std::printf("=== %s | %s (powered by %s) ===\n",
+                bygo::kProjectName, bygo::kEngineName, bygo::kUpstreamModel);
     const std::string lang_path = model_dir + "/language-Q4_K_M.gguf";
     const std::string mm_path = model_dir + "/multimodal-BF16.gguf";
 

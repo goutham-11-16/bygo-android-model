@@ -1,6 +1,6 @@
-# JNI API Specification (`com.tencent.wepm.WePocketNative`)
+# JNI API Specification (`com.tencent.wepm.WePocketNative` / `byGo Engine`)
 
-Implemented in `native/jni/wepm_jni.cpp` (`libwepm_jni.so`). All methods are thread-safe via `WePMSession::op_mutex_`.
+Implemented in `native/jni/wepm_jni.cpp` (`libwepm_jni.so` linking `libbygo_model.so`). All methods are thread-safe via `WePMSession::op_mutex_`.
 
 ## Methods
 1. `int nativeInitialize(String modelDirectory, String configuration, Object progressCallback)`

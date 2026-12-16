@@ -1,5 +1,8 @@
 {
   "manifest_version": "1.0.0",
+  "project": "byGo Android Model",
+  "engine": "byGo Engine",
+  "native_library": "libbygo_model.so",
   "model_name": "WePocketModel1.0-2B",
   "model_version": "1.0",
   "model_revision": "dd02becf4693e72155bcf1a7274c3f08b3feedbe",

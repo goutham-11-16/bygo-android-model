@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(wepm_native LANGUAGES C CXX)
+project(bygo_android_model LANGUAGES C CXX)
 
 if(NOT DEFINED LLAMA_CPP_ROOT)
   message(FATAL_ERROR "Set LLAMA_CPP_ROOT to the pinned llama.cpp source directory")
@@ -31,7 +31,7 @@ endif()
 
 add_subdirectory("${LLAMA_CPP_ROOT}" llama)
 
-add_library(wepm_core SHARED
+add_library(bygo_model SHARED
   common/wepm_gguf_io.cpp
   common/wepm_session.cpp
   gguf_backend/gguf_backend.cpp
@@ -49,7 +49,7 @@ add_library(wepm_core SHARED
   search/hybrid_search.cpp
 )
 
-target_include_directories(wepm_core PUBLIC
+target_include_directories(bygo_model PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${LLAMA_CPP_ROOT}/include"
   "${LLAMA_CPP_ROOT}/ggml/include"
@@ -57,18 +57,18 @@ target_include_directories(wepm_core PUBLIC
   "${LLAMA_CPP_ROOT}/vendor"
 )
 
-target_link_libraries(wepm_core PUBLIC llama ggml ggml-base)
+target_link_libraries(bygo_model PUBLIC llama ggml ggml-base)
 if(ANDROID)
-  target_link_libraries(wepm_core PUBLIC log)
+  target_link_libraries(bygo_model PUBLIC log)
   add_library(wepm_jni SHARED jni/wepm_jni.cpp)
-  target_link_libraries(wepm_jni PRIVATE wepm_core log)
+  target_link_libraries(wepm_jni PRIVATE bygo_model log)
 endif()
 
 add_executable(wepm_cli_test wepm_cli_test.cpp)
-target_link_libraries(wepm_cli_test PRIVATE wepm_core)
+target_link_libraries(wepm_cli_test PRIVATE bygo_model)
 
 add_executable(wepm_session_test wepm_session_test.cpp)
-target_link_libraries(wepm_session_test PRIVATE wepm_core)
+target_link_libraries(wepm_session_test PRIVATE bygo_model)
 
 add_executable(wepm_search_test wepm_search_test.cpp)
-target_link_libraries(wepm_search_test PRIVATE wepm_core)
+target_link_libraries(wepm_search_test PRIVATE bygo_model)
