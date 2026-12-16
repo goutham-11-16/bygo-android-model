@@ -1,0 +1,25 @@
+# Model weights and large binary assets (stored outside git repo too)
+*.gguf
+*.bin
+*.safetensors
+*.pth
+*.pt
+*.onnx
+assets/
+
+# Upstream clone (preserved unchanged)
+upstream/
+
+# Build artifacts
+build/
+build-*/
+.cxx/
+*.o
+*.so
+*.a
+
+# Python virtualenvs & caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
