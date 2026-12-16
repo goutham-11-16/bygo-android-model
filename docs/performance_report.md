@@ -44,7 +44,7 @@ Observed from `wepm_cli_test` (4 threads, `Q4_K_M` + `BF16` vision):
 ### Real-Device Findings & Optimization Notes
 1. **Thread Pinning (`threads=4` recommended):** Using all 8 cores (`threads=8`) on heavy `1280x1280` ViT workloads starves Android SystemUI/SurfaceFlinger and causes UI hangs. Defaulting to `4` threads (the 4 Cortex-A715 performance cores) preserves UI responsiveness.
 2. **FlashAttention (`ggml_flash_attn_ext`):** Standard `O(N^2)` ViT attention on `1280x1280` (6400 patches) allocates ~2.62 GiB for `[6400, 6400, 16]` `kq` logits, triggering Android `lmkd` OOM kills on 8 GB devices. Switching `VisionEncoder` to `ggml_flash_attn_ext` eliminates this `2.62 GiB` allocation.
-3. **4 GB RAM Devices:** Not yet tested and **not claimed**; `language-Q4_K_M.gguf` (1.19 GiB) + `multimodal-BF16.gguf` (670 MiB) + KV/activation buffers require ~2.2+ GiB resident/mapped memory.
+3. **Minimum 6 GB RAM Required:** 4 GB RAM devices are **not supported / not targeted**; `language-Q4_K_M.gguf` (1.19 GiB) + `multimodal-BF16.gguf` (670 MiB) + KV/activation buffers require ~2.2+ GiB resident/mapped memory.
 
 ## 4. Native Semantic & Cross-Modal File Search (`wepm_search_test`)
 - **Linux x86_64 (8 threads):**
