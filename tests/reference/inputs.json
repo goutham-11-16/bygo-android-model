@@ -1,0 +1,67 @@
+{
+  "text_gen": [
+    {
+      "type": "text",
+      "text": "What is the capital of France? Answer in one short sentence."
+    }
+  ],
+  "image_vqa": [
+    {
+      "type": "image",
+      "path": "/home/goutham/Personal Files/WePocket Model/tests/reference/sample_image.png"
+    },
+    {
+      "type": "text",
+      "text": "Describe the shapes, colors, and text visible in this image."
+    }
+  ],
+  "text_embed": [
+    {
+      "type": "text",
+      "text": "A red square and a blue circle on a light background."
+    }
+  ],
+  "image_embed": [
+    {
+      "type": "image",
+      "path": "/home/goutham/Personal Files/WePocket Model/tests/reference/sample_image.png"
+    }
+  ],
+  "decision_choice": {
+    "state": "The user wants to open a local PDF invoice.",
+    "questions": {
+      "q": {
+        "type": "choice",
+        "instructions": "Select the best action.",
+        "criteria": {
+          "open_pdf": "Open the PDF viewer",
+          "play_music": "Play an audio track",
+          "send_email": "Compose a new email"
+        }
+      }
+    }
+  },
+  "decision_score": {
+    "state": "Battery level is 12% and charger is disconnected.",
+    "questions": {
+      "q": {
+        "type": "score",
+        "instructions": "Rate the urgency of enabling battery saver.",
+        "criteria": [
+          "Low urgency",
+          "Moderate urgency",
+          "High urgency"
+        ]
+      }
+    }
+  },
+  "decision_noul": {
+    "state": "The file 'report_final.pdf' was downloaded successfully.",
+    "questions": {
+      "q": {
+        "type": "noul",
+        "instructions": "Did the file download succeed?"
+      }
+    }
+  }
+}

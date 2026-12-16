@@ -1,0 +1,75 @@
+{
+  "manifest_version": "1.0.0",
+  "model_name": "WePocketModel1.0-2B",
+  "model_version": "1.0",
+  "model_revision": "dd02becf4693e72155bcf1a7274c3f08b3feedbe",
+  "source_repository": "https://huggingface.co/tencent/WePocketModel1.0-2B-GGUF",
+  "upstream_code_repository": "https://github.com/Tencent/WePocketModel",
+  "upstream_code_commit": "ea7ab2b080c32b3caf2d8b9de8b42a24123a9e66",
+  "architecture": "task_slots_v1 (Qwen3_5ForConditionalGeneration + MGVB + E/J slots)",
+  "precision": {
+    "language": "Q4_K_M (Q4_K / Q6_K / F32)",
+    "multimodal_vision_and_heads": "BF16"
+  },
+  "required_runtime": {
+    "wepm_native_abi": 1,
+    "llama_cpp_commit": "37b0f9c36ae910c5a445b3934e840084ebc9b132",
+    "android_min_sdk": 29,
+    "abi": "arm64-v8a"
+  },
+  "license": {
+    "model": "Tencent WePocketModel License (see LICENSE in model bundle)",
+    "llama_cpp": "MIT License"
+  },
+  "files": [
+    {
+      "filename": "language-Q4_K_M.gguf",
+      "bytes": 1274395392,
+      "sha256": "3d6cdcdbc5141e70616867f62146203fb47dab6fe9394914aff9e1bc89094f1a",
+      "required": true
+    },
+    {
+      "filename": "multimodal-BF16.gguf",
+      "bytes": 702270528,
+      "sha256": "85ef93b7f5205ec1d82c51d286d9effc4057119b98223e4111319c5e24374b1f",
+      "required": true
+    },
+    {
+      "filename": "bundle.json",
+      "bytes": 2436,
+      "sha256": "computed_at_package_time",
+      "required": true
+    },
+    {
+      "filename": "config.json",
+      "bytes": 3897,
+      "sha256": "e59ccf54324fb0334768eb09b73b0a0aacbace0d86f59767c8a3480a20fa38c7",
+      "required": true
+    },
+    {
+      "filename": "processor_config.json",
+      "bytes": 1468,
+      "sha256": "66df228ca824d098221d8db9d31968e10d41910415231d709d2db4772b160d87",
+      "required": true
+    },
+    {
+      "filename": "tokenizer.json",
+      "bytes": 19989343,
+      "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+      "required": true
+    },
+    {
+      "filename": "tokenizer_config.json",
+      "bytes": 374,
+      "sha256": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182",
+      "required": true
+    },
+    {
+      "filename": "chat_template.jinja",
+      "bytes": 6208,
+      "sha256": "854a73d577483a6ebccf72c04b786915e40fbb53656ffe2aa814c23100375188",
+      "required": true
+    }
+  ],
+  "total_required_bytes": 1996669148
+}
