@@ -18,6 +18,13 @@ build-*/
 *.so
 *.a
 
+# Android Gradle / APK / prebuilt jniLibs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/jniLibs/
+
 # Python virtualenvs & caches
 .venv/
 __pycache__/

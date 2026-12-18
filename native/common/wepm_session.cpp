@@ -1,4 +1,5 @@
 #include "wepm_session.h"
+#include "ggml-backend.h"
 #include "mgvb/multimodal_input.h"
 #include "nlohmann/json.hpp"
 
@@ -64,6 +65,8 @@ Status WePMSession::initialize(const std::string& model_dir,
                                const std::string& config_json,
                                const ProgressCallback& progress_cb) {
     std::lock_guard<std::mutex> lock(op_mutex_);
+    // Free any previously loaded model before allocating a new one (prevents 2x RAM spike on reload)
+    modules_.reset();
     state_.store(RuntimeState::Loading, std::memory_order_release);
     cancel_token_.reset();
 
@@ -71,6 +74,7 @@ Status WePMSession::initialize(const std::string& model_dir,
     int threads = 4;
     std::string language_file = "language-Q4_K_M.gguf";
     std::string multimodal_file = "multimodal-BF16.gguf";
+    std::string native_lib_dir;
 
     if (!config_json.empty()) {
         try {
@@ -79,12 +83,18 @@ Status WePMSession::initialize(const std::string& model_dir,
             threads = cfg.value("threads", threads);
             language_file = cfg.value("language_file", language_file);
             multimodal_file = cfg.value("multimodal_file", multimodal_file);
+            native_lib_dir = cfg.value("native_lib_dir", native_lib_dir);
         } catch (const std::exception& ex) {
             state_.store(RuntimeState::Error, std::memory_order_release);
             std::lock_guard<std::mutex> el(err_mutex_);
             last_error_ = std::string("Invalid configuration JSON: ") + ex.what();
             return Status::Error(ErrorCode::InvalidArgument, last_error_);
         }
+    }
+
+    if (!native_lib_dir.empty()) {
+        WEPM_LOGI("Loading ggml backends from: %s", native_lib_dir.c_str());
+        ggml_backend_load_all_from_path(native_lib_dir.c_str());
     }
 
     auto m = std::make_unique<Modules>();
