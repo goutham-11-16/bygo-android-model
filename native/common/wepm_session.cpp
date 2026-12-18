@@ -142,6 +142,17 @@ Status WePMSession::initialize(const std::string& model_dir,
         return st;
     }
 
+    // 1-token warmup to fault-in mmap pages during load instead of first user query
+    if (progress_cb) progress_cb(90, "Warming up language engine");
+    {
+        std::vector<float> warm_emb;
+        if (m->backend.lookup_embeddings({Tokenizer::kPadTokenId}, warm_emb).ok()) {
+            const int32_t pos[4] = {0, 0, 0, 0};
+            std::vector<float> dummy_logits;
+            m->backend.eval(warm_emb.data(), pos, 1, /*reset=*/true, /*read_hidden=*/false, dummy_logits);
+        }
+    }
+
     modules_ = std::move(m);
     {
         std::lock_guard<std::mutex> el(err_mutex_);

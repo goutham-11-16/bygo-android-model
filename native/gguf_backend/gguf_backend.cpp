@@ -76,6 +76,7 @@ Status GgufBackend::load(const std::string& language_gguf_path, int context_size
     cp.n_threads_batch = threads;
     cp.pooling_type = LLAMA_POOLING_TYPE_NONE;
     cp.attention_type = LLAMA_ATTENTION_TYPE_CAUSAL;
+    cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
     cp.offload_kqv = false;
     cp.op_offload = false;
     cp.no_perf = true;
