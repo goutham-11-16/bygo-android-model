@@ -124,7 +124,11 @@ private:
         std::unique_ptr<DecisionEngine> decision;
         VisionEncoder vision;
         MgvbEngine mgvb;
+        std::string mm_path;
+        int threads = 4;
     };
+
+    Status ensure_vision_loaded();
 
     std::atomic<RuntimeState> state_{RuntimeState::Uninitialized};
     mutable std::mutex op_mutex_;

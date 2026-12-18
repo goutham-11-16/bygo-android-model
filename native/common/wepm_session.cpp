@@ -133,17 +133,9 @@ Status WePMSession::initialize(const std::string& model_dir,
         return st;
     }
 
-    if (progress_cb) progress_cb(75, "Loading vision encoder");
-    st = m->vision.load(mm_path, threads);
-    if (!st.ok()) {
-        state_.store(RuntimeState::Error, std::memory_order_release);
-        std::lock_guard<std::mutex> el(err_mutex_);
-        last_error_ = st.message;
-        return st;
-    }
-
-    // 1-token warmup to fault-in mmap pages during load instead of first user query
-    if (progress_cb) progress_cb(90, "Warming up language engine");
+    if (progress_cb) progress_cb(75, "Warming up language engine");
+    m->mm_path = mm_path;
+    m->threads = threads;
     {
         std::vector<float> warm_emb;
         if (m->backend.lookup_embeddings({Tokenizer::kPadTokenId}, warm_emb).ok()) {
@@ -162,6 +154,17 @@ Status WePMSession::initialize(const std::string& model_dir,
     if (progress_cb) progress_cb(100, "Ready");
     WEPM_LOGI("WePMSession initialized successfully");
     return Status::Ok();
+}
+
+Status WePMSession::ensure_vision_loaded() {
+    if (!modules_) {
+        return Status::Error(ErrorCode::NotInitialized, "Runtime is not initialized");
+    }
+    if (modules_->vision.is_loaded()) {
+        return Status::Ok();
+    }
+    WEPM_LOGI("Lazy-loading VisionEncoder from %s", modules_->mm_path.c_str());
+    return modules_->vision.load(modules_->mm_path, modules_->threads);
 }
 
 std::string WePMSession::generate(const std::string& prompt,
@@ -191,18 +194,21 @@ std::string WePMSession::generate(const std::string& prompt,
     if (image_path.empty()) {
         st = modules_->language->generate_text(prompt, max_new_tokens, token_cb, &cancel_token_, res);
     } else {
-        std::vector<ContentItem> items;
-        items.push_back({ContentItem::Type::ImagePath, image_path});
-        if (!prompt.empty()) {
-            items.push_back({ContentItem::Type::Text, prompt});
-        }
-        PreparedMultimodalInput prep;
-        st = prepare_multimodal_inputs(items, modules_->backend, modules_->tokenizer,
-                                       modules_->vision, modules_->mgvb, nullptr, prep);
+        st = ensure_vision_loaded();
         if (st.ok()) {
-            st = modules_->language->generate_from_embeddings(
-                prep.embeddings, prep.positions_zyxt, prep.n_tokens, prep.rope_start,
-                max_new_tokens, token_cb, &cancel_token_, res);
+            std::vector<ContentItem> items;
+            items.push_back({ContentItem::Type::ImagePath, image_path});
+            if (!prompt.empty()) {
+                items.push_back({ContentItem::Type::Text, prompt});
+            }
+            PreparedMultimodalInput prep;
+            st = prepare_multimodal_inputs(items, modules_->backend, modules_->tokenizer,
+                                           modules_->vision, modules_->mgvb, nullptr, prep);
+            if (st.ok()) {
+                st = modules_->language->generate_from_embeddings(
+                    prep.embeddings, prep.positions_zyxt, prep.n_tokens, prep.rope_start,
+                    max_new_tokens, token_cb, &cancel_token_, res);
+            }
         }
     }
 
@@ -244,11 +250,14 @@ Status WePMSession::embed_image(const std::string& image_path, int dim, std::vec
         return Status::Error(ErrorCode::NotInitialized, "Runtime is not initialized");
     }
     state_.store(RuntimeState::Busy, std::memory_order_release);
+    Status st = ensure_vision_loaded();
     PreparedMultimodalInput prep;
-    Status st = prepare_multimodal_inputs(
-        {{ContentItem::Type::ImagePath, image_path}},
-        modules_->backend, modules_->tokenizer, modules_->vision, modules_->mgvb,
-        &modules_->embedding->slot(), prep);
+    if (st.ok()) {
+        st = prepare_multimodal_inputs(
+            {{ContentItem::Type::ImagePath, image_path}},
+            modules_->backend, modules_->tokenizer, modules_->vision, modules_->mgvb,
+            &modules_->embedding->slot(), prep);
+    }
     if (st.ok()) {
         st = modules_->embedding->embed_from_embeddings(
             prep.embeddings, prep.positions_zyxt, prep.n_tokens, dim, out);
@@ -320,18 +329,21 @@ std::string WePMSession::decision(const std::string& request_json) {
     if (image_paths.empty()) {
         st = modules_->decision->decide_text(req, res);
     } else {
-        std::vector<ContentItem> items;
-        for (const auto& p : image_paths) {
-            items.push_back({ContentItem::Type::ImagePath, p});
-        }
-        items.push_back({ContentItem::Type::Text, DecisionEngine::render_prompt(req)});
-        PreparedMultimodalInput prep;
-        st = prepare_multimodal_inputs(items, modules_->backend, modules_->tokenizer,
-                                       modules_->vision, modules_->mgvb,
-                                       &modules_->decision->slot(), prep);
+        st = ensure_vision_loaded();
         if (st.ok()) {
-            st = modules_->decision->decide_from_embeddings(
-                req, prep.embeddings, prep.positions_zyxt, prep.n_tokens, res);
+            std::vector<ContentItem> items;
+            for (const auto& p : image_paths) {
+                items.push_back({ContentItem::Type::ImagePath, p});
+            }
+            items.push_back({ContentItem::Type::Text, DecisionEngine::render_prompt(req)});
+            PreparedMultimodalInput prep;
+            st = prepare_multimodal_inputs(items, modules_->backend, modules_->tokenizer,
+                                           modules_->vision, modules_->mgvb,
+                                           &modules_->decision->slot(), prep);
+            if (st.ok()) {
+                st = modules_->decision->decide_from_embeddings(
+                    req, prep.embeddings, prep.positions_zyxt, prep.n_tokens, res);
+            }
         }
     }
 
