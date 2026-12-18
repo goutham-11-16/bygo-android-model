@@ -42,7 +42,7 @@ Observed from `wepm_cli_test` (4 threads, `Q4_K_M` + `BF16` vision):
   - Thermal zone 0: `46.5°C` (`46546`) -> `60.4°C` (`60413`)
 
 ### Real-Device Findings & Optimization Notes
-1. **Thread Pinning (`threads=4` recommended):** Using all 8 cores (`threads=8`) on heavy `1280x1280` ViT workloads starves Android SystemUI/SurfaceFlinger and causes UI hangs. Defaulting to `4` threads (the 4 Cortex-A715 performance cores) preserves UI responsiveness.
+1. **Thread Pinning (`threads=3` optimal on Snapdragon 7 Gen 3):** Live `wepm_cli_test` sweeps on `SM7550` (`4x A510 + 3x A715 + 1x A715 Prime`) showed `threads=3` achieves `ttft=3.310s / total=8.877s`, compared to `threads=4` (`ttft=6.822s / total=10.302s`) and `threads=6` (`ttft=26.074s / total=110.926s` due to little-core barrier stalls). Defaulting to `3` threads keeps all workers on the Cortex-A715 performance cluster and leaves CPU headroom for Android UI.
 2. **FlashAttention (`ggml_flash_attn_ext`):** Standard `O(N^2)` ViT attention on `1280x1280` (6400 patches) allocates ~2.62 GiB for `[6400, 6400, 16]` `kq` logits, triggering Android `lmkd` OOM kills on 8 GB devices. Switching `VisionEncoder` to `ggml_flash_attn_ext` eliminates this `2.62 GiB` allocation.
 3. **Minimum 6 GB RAM Required:** 4 GB RAM devices are **not supported / not targeted**; `language-Q4_K_M.gguf` (1.19 GiB) + `multimodal-BF16.gguf` (670 MiB) + KV/activation buffers require ~2.2+ GiB resident/mapped memory.
 

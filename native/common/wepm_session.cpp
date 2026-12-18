@@ -71,7 +71,7 @@ Status WePMSession::initialize(const std::string& model_dir,
     cancel_token_.reset();
 
     int context_size = 4096;
-    int threads = 4;
+    int threads = 3;
     std::string language_file = "language-Q4_K_M.gguf";
     std::string multimodal_file = "multimodal-BF16.gguf";
     std::string native_lib_dir;
