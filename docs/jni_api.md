@@ -2,6 +2,8 @@
 
 Implemented in `native/jni/wepm_jni.cpp` (`libwepm_jni.so` linking `libbygo_model.so`). All methods are thread-safe via `WePMSession::op_mutex_`.
 
+> **Package Naming Note:** `com.tencent.wepm.WePocketNative` is currently retained for upstream compatibility; a future major release may migrate the public JNI package to `com.bygo.engine`.
+
 ## Methods
 1. `int nativeInitialize(String modelDirectory, String configuration, Object progressCallback)`
    - `configuration` JSON (optional): `{"context_size": 4096, "threads": 4, "language_file": "language-Q4_K_M.gguf", "multimodal_file": "multimodal-BF16.gguf"}`.

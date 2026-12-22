@@ -1,0 +1,11 @@
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -1892,7 +1892,7 @@
+         }
+     }
+ 
+-    ml.done_getting_tensors();
++    ml.done_getting_tensors(true);
+ 
+     if (per_layer_tok_embd && ml.lazy.has(per_layer_tok_embd)) {

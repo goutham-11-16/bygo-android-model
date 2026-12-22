@@ -139,7 +139,7 @@ hf download goutham-11-16/bygo-2b-gguf bygo-2b-q4km-q8v.gguf --local-dir ./model
 
 ### 2. Build the Native Engine
 
-**Prerequisites:** CMake 3.20+, Ninja, C++17 compiler, Android NDK `28.2.13676358` (for Android), and pinned `llama.cpp` at commit `37b0f9c36ae910c5a445b3934e840084ebc9b132` with `ml.done_getting_tensors(true)` enabled for single-file sibling GGUF loading.
+**Prerequisites:** CMake 3.20+, Ninja, C++17 compiler, Android NDK `28.2.13676358` (for Android), and pinned `llama.cpp` at commit `37b0f9c36ae910c5a445b3934e840084ebc9b132` with [patches/llama_cpp_sibling.patch](patches/llama_cpp_sibling.patch) applied (`git apply /path/to/patches/llama_cpp_sibling.patch`) for single-file sibling GGUF loading.
 
 ```bash
 # Linux (x86_64)
