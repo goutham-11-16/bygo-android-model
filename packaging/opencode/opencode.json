@@ -1,0 +1,31 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "bygo-llama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "byGo (llama-server)",
+      "options": {
+        "baseURL": "http://localhost:8080/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "bygo-2b": {
+          "name": "byGo 2B (WePM 1.0 Q4_K_M + Q8_0 Vision)"
+        }
+      }
+    },
+    "bygo-ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "byGo (Ollama)",
+      "options": {
+        "baseURL": "http://localhost:11434/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "bygo": {
+          "name": "byGo 2B (Ollama)"
+        }
+      }
+    }
+  }
+}

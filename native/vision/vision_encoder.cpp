@@ -99,14 +99,17 @@ Status VisionEncoder::load(const std::string& multimodal_gguf_path, int threads)
     };
     std::vector<CopyItem> copy_list;
 
-    auto add_tensor = [&](const std::string& name, bool keep_native_bf16) -> ggml_tensor* {
+    auto add_tensor = [&](const std::string& name, bool keep_native_weight) -> ggml_tensor* {
         const int64_t tid = gguf_find_tensor(gguf_ctx, name.c_str());
         const ggml_tensor* src_t = ggml_get_tensor(meta_ctx, name.c_str());
         if (tid < 0 || !src_t) return nullptr;
         const size_t off = data_offset + gguf_get_tensor_offset(gguf_ctx, tid);
         const void* src_ptr = static_cast<const uint8_t*>(mmap_addr) + off;
-        const ggml_type dst_type = (keep_native_bf16 && src_t->type == GGML_TYPE_BF16)
-                                       ? GGML_TYPE_BF16
+        const bool is_native_supported =
+            src_t->type == GGML_TYPE_BF16 || src_t->type == GGML_TYPE_F16 ||
+            src_t->type == GGML_TYPE_Q8_0 || src_t->type == GGML_TYPE_Q4_0;
+        const ggml_type dst_type = (keep_native_weight && is_native_supported)
+                                       ? src_t->type
                                        : GGML_TYPE_F32;
         ggml_tensor* dst = ggml_new_tensor(weights_ctx_, dst_type, ggml_n_dims(src_t), src_t->ne);
         ggml_set_name(dst, name.c_str());

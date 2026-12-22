@@ -69,7 +69,7 @@ Status GgufBackend::load(const std::string& language_gguf_path, int context_size
 
     auto cp = llama_context_default_params();
     cp.n_ctx = static_cast<uint32_t>(context_size);
-    cp.n_batch = static_cast<uint32_t>(std::min(context_size, 256));
+    cp.n_batch = static_cast<uint32_t>(std::min(context_size, 512));
     cp.n_ubatch = cp.n_batch;
     cp.n_seq_max = 1;
     cp.n_threads = threads;
@@ -77,6 +77,8 @@ Status GgufBackend::load(const std::string& language_gguf_path, int context_size
     cp.pooling_type = LLAMA_POOLING_TYPE_NONE;
     cp.attention_type = LLAMA_ATTENTION_TYPE_CAUSAL;
     cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    cp.type_k = GGML_TYPE_Q8_0;
+    cp.type_v = GGML_TYPE_Q8_0;
     cp.offload_kqv = false;
     cp.op_offload = false;
     cp.no_perf = true;

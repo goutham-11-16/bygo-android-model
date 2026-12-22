@@ -13,6 +13,19 @@ std::string Tokenizer::format_user_prompt(const std::string& user_content,
     return out;
 }
 
+std::string Tokenizer::format_chat_prompt(const std::string& user_content,
+                                          bool add_generation_prompt) {
+    std::string out =
+        "<|im_start|>system\n"
+        "You are byGo, a helpful on-device AI assistant running locally on Android via byGo Engine. "
+        "If asked who you are, introduce yourself as byGo. Do not claim to be Qwen or created by Alibaba.<|im_end|>\n"
+        "<|im_start|>user\n" + user_content + "<|im_end|>\n";
+    if (add_generation_prompt) {
+        out += "<|im_start|>assistant\n";
+    }
+    return out;
+}
+
 Status Tokenizer::encode(const std::string& text, std::vector<int32_t>& ids_out,
                          bool parse_special) const {
     if (!vocab_) {

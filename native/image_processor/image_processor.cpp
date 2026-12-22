@@ -8,6 +8,7 @@
 #include "stb_image.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstring>
 
@@ -148,6 +149,18 @@ Status ImageProcessor::process_file(const std::string& path, ProcessedImage& out
     return st;
 }
 
+namespace {
+std::atomic<int> g_max_pixels{ImageProcessor::kMaxPixels};
+}  // namespace
+
+void ImageProcessor::set_max_pixels(int max_pixels) {
+    g_max_pixels.store(std::max(kMinPixels, max_pixels));
+}
+
+int ImageProcessor::max_pixels() {
+    return g_max_pixels.load();
+}
+
 Status ImageProcessor::process_bytes(const uint8_t* data, size_t size, ProcessedImage& out) {
     if (!data || size == 0) {
         return Status::Error(ErrorCode::InvalidArgument, "Empty image bytes");
@@ -193,7 +206,8 @@ Status ImageProcessor::process_rgb(const uint8_t* rgb, int width, int height, Pr
 
     // 2. Qwen2VL smart_resize (factor = patch_size * merge_size = 32)
     const int factor = kPatchSize * kMergeSize;
-    auto [smart_h, smart_w] = smart_resize_dims(pad_h, pad_w, factor, kMinPixels, kMaxPixels);
+    const int active_max_pixels = g_max_pixels.load();
+    auto [smart_h, smart_w] = smart_resize_dims(pad_h, pad_w, factor, kMinPixels, active_max_pixels);
     std::vector<uint8_t> final_rgb = resize_bicubic_rgb(prepared.data(), pad_w, pad_h, smart_w, smart_h);
 
     const int grid_t = 1;

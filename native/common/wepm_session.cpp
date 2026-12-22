@@ -1,7 +1,9 @@
 #include "wepm_session.h"
 #include "ggml-backend.h"
+#include "image_processor/image_processor.h"
 #include "mgvb/multimodal_input.h"
 #include "nlohmann/json.hpp"
+#include <fstream>
 
 #ifdef __ANDROID__
 #include <android/log.h>
@@ -72,8 +74,10 @@ Status WePMSession::initialize(const std::string& model_dir,
 
     int context_size = 4096;
     int threads = 3;
+    std::string single_file;
     std::string language_file = "language-Q4_K_M.gguf";
     std::string multimodal_file = "multimodal-BF16.gguf";
+    std::string preferred_backend = "cpu";
     std::string native_lib_dir;
 
     if (!config_json.empty()) {
@@ -81,8 +85,10 @@ Status WePMSession::initialize(const std::string& model_dir,
             auto cfg = json::parse(config_json);
             context_size = cfg.value("context_size", context_size);
             threads = cfg.value("threads", threads);
+            single_file = cfg.value("single_file", single_file);
             language_file = cfg.value("language_file", language_file);
             multimodal_file = cfg.value("multimodal_file", multimodal_file);
+            preferred_backend = cfg.value("preferred_backend", preferred_backend);
             native_lib_dir = cfg.value("native_lib_dir", native_lib_dir);
         } catch (const std::exception& ex) {
             state_.store(RuntimeState::Error, std::memory_order_release);
@@ -91,15 +97,29 @@ Status WePMSession::initialize(const std::string& model_dir,
             return Status::Error(ErrorCode::InvalidArgument, last_error_);
         }
     }
+    WEPM_LOGI("Preferred compute backend: %s (CPU ARM64 NEON active)", preferred_backend.c_str());
 
     if (!native_lib_dir.empty()) {
         WEPM_LOGI("Loading ggml backends from: %s", native_lib_dir.c_str());
         ggml_backend_load_all_from_path(native_lib_dir.c_str());
     }
 
+    // Auto-detect unified single-file GGUF (language + multimodal + heads in one file)
+    if (single_file.empty()) {
+        const std::string auto_single = model_dir + "/bygo-2b-q4km-q8v.gguf";
+        if (std::ifstream(auto_single).good()) {
+            single_file = "bygo-2b-q4km-q8v.gguf";
+        }
+    }
+    const bool use_single = !single_file.empty();
+    const std::string lang_path = use_single ? (model_dir + "/" + single_file) : (model_dir + "/" + language_file);
+    if (use_single) {
+        WEPM_LOGI("Using unified single-file GGUF: %s", lang_path.c_str());
+    }
+
     auto m = std::make_unique<Modules>();
-    if (progress_cb) progress_cb(10, "Loading language GGUF");
-    Status st = m->backend.load(model_dir + "/" + language_file, context_size, threads, false);
+    if (progress_cb) progress_cb(10, use_single ? "Loading unified byGo GGUF" : "Loading language GGUF");
+    Status st = m->backend.load(lang_path, context_size, threads, false);
     if (!st.ok()) {
         state_.store(RuntimeState::Error, std::memory_order_release);
         std::lock_guard<std::mutex> el(err_mutex_);
@@ -108,8 +128,16 @@ Status WePMSession::initialize(const std::string& model_dir,
         return st;
     }
 
-    if (progress_cb) progress_cb(40, "Opening multimodal GGUF");
-    const std::string mm_path = model_dir + "/" + multimodal_file;
+    if (progress_cb) progress_cb(40, use_single ? "Opening embedded multimodal tensors" : "Opening multimodal GGUF");
+    std::string mm_path = use_single ? lang_path : (model_dir + "/" + multimodal_file);
+    if (!use_single && multimodal_file == "multimodal-BF16.gguf") {
+        const std::string q8_path = model_dir + "/multimodal-Q8_0.gguf";
+        std::ifstream f(q8_path);
+        if (f.good()) {
+            mm_path = q8_path;
+            WEPM_LOGI("Using quantized multimodal weights: %s", mm_path.c_str());
+        }
+    }
     st = m->mm_store.open(mm_path);
     if (!st.ok()) {
         state_.store(RuntimeState::Error, std::memory_order_release);
@@ -440,6 +468,15 @@ Status WePMSession::index_image(const std::string& doc_id,
     if (dim != store_.dimension()) {
         return Status::Error(ErrorCode::InvalidArgument, "Embedding dim does not match store dimension");
     }
+    // Use fast 256x256 search resolution profile during gallery indexing (~4x+ faster)
+    struct MaxPixelsGuard {
+        int prev;
+        explicit MaxPixelsGuard(int target) : prev(ImageProcessor::max_pixels()) {
+            ImageProcessor::set_max_pixels(target);
+        }
+        ~MaxPixelsGuard() { ImageProcessor::set_max_pixels(prev); }
+    } guard(ImageProcessor::kSearchMaxPixels);
+
     std::vector<float> emb;
     Status st = embed_image(image_path, dim, emb);
     if (!st.ok()) return st;

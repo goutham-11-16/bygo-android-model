@@ -12,7 +12,7 @@ Status LanguageEngine::generate_text(const std::string& user_prompt, int max_new
     if (user_prompt.empty()) {
         return Status::Error(ErrorCode::InvalidArgument, "Prompt must not be empty");
     }
-    const std::string formatted = Tokenizer::format_user_prompt(user_prompt, true);
+    const std::string formatted = Tokenizer::format_chat_prompt(user_prompt, true);
     std::vector<int32_t> ids;
     Status st = tokenizer_.encode(formatted, ids, true);
     if (!st.ok()) return st;
@@ -55,14 +55,38 @@ Status LanguageEngine::generate_from_embeddings(const std::vector<float>& embedd
     out.finish_reason = "length";
 
     std::vector<float> logits;
+    std::vector<float> next_emb;
     Status st = backend_.eval(embeddings.data(), positions_zyxt.data(), n_tokens,
                               /*reset=*/true, /*read_hidden=*/false, logits);
     if (!st.ok()) return st;
+
+    constexpr float kRepetitionPenalty = 1.08f;
+    constexpr size_t kRepWindow = 64;
 
     for (int index = 0; index < max_new_tokens; ++index) {
         if (cancel_token && cancel_token->is_cancelled()) {
             out.finish_reason = "cancelled";
             break;
+        }
+        // Apply light repetition penalty once per unique recent token to prevent loops
+        if (!out.token_ids.empty()) {
+            const size_t start = out.token_ids.size() > kRepWindow
+                ? out.token_ids.size() - kRepWindow
+                : 0;
+            for (size_t k = start; k < out.token_ids.size(); ++k) {
+                const int32_t prev = out.token_ids[k];
+                bool already_seen = false;
+                for (size_t j = start; j < k; ++j) {
+                    if (out.token_ids[j] == prev) {
+                        already_seen = true;
+                        break;
+                    }
+                }
+                if (!already_seen && prev >= 0 && static_cast<size_t>(prev) < logits.size()) {
+                    float& val = logits[static_cast<size_t>(prev)];
+                    val = (val > 0.0f) ? (val / kRepetitionPenalty) : (val * kRepetitionPenalty);
+                }
+            }
         }
         auto max_it = std::max_element(logits.begin(), logits.end());
         int32_t token = static_cast<int32_t>(std::distance(logits.begin(), max_it));
@@ -86,7 +110,7 @@ Status LanguageEngine::generate_from_embeddings(const std::vector<float>& embedd
             break;
         }
 
-        std::vector<float> next_emb;
+        next_emb.clear();
         st = backend_.lookup_embeddings({token}, next_emb);
         if (!st.ok()) return st;
 

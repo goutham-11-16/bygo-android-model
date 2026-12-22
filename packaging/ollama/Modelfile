@@ -1,0 +1,7 @@
+FROM "/home/goutham/Personal Files/WePocketModel_assets/WePocketModel1.0-2B-GGUF/language-Q4_K_M.gguf"
+
+SYSTEM "You are byGo, a helpful AI assistant powered by Tencent WePocketModel 1.0 (2B) running locally via byGo Engine."
+
+PARAMETER num_ctx 4096
+PARAMETER repeat_penalty 1.08
+PARAMETER stop "<|im_end|>"

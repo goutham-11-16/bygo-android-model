@@ -43,7 +43,9 @@ Status prepare_multimodal_inputs(const std::vector<ContentItem>& items,
     }
 
     const bool add_gen = (slot_vector == nullptr);
-    const std::string formatted = Tokenizer::format_user_prompt(user_content, add_gen);
+    const std::string formatted = add_gen
+        ? Tokenizer::format_chat_prompt(user_content, true)
+        : Tokenizer::format_user_prompt(user_content, false);
 
     std::vector<int32_t> ids;
     Status st = tokenizer.encode(formatted, ids, true);

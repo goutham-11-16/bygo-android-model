@@ -25,7 +25,11 @@ public:
     static constexpr int kMergeSize = 2;
     static constexpr int kMinPixels = 65536;
     static constexpr int kMaxPixels = 2250000;
+    static constexpr int kSearchMaxPixels = 65536;  // Fast 256x256 search profile (~4x-25x fewer patches)
     static constexpr int kMaxLongEdge = 1500;
+
+    static void set_max_pixels(int max_pixels);
+    static int max_pixels();
 
     static Status process_file(const std::string& path, ProcessedImage& out);
     static Status process_bytes(const uint8_t* data, size_t size, ProcessedImage& out);

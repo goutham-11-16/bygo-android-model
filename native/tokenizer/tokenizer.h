@@ -26,6 +26,8 @@ public:
 
     static std::string format_user_prompt(const std::string& user_content,
                                           bool add_generation_prompt);
+    static std::string format_chat_prompt(const std::string& user_content,
+                                          bool add_generation_prompt);
 
     Status encode(const std::string& text, std::vector<int32_t>& ids_out,
                   bool parse_special = true) const;
